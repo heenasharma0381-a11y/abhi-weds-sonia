@@ -1032,7 +1032,32 @@ section.offscreen *,header.offscreen *{animation-play-state:paused!important}
   /* ---------- music: the couple's song, faded in ---------- */
   var bgm=document.getElementById('bgm'),on=false,fadeT=null,mb=document.getElementById('music');
   function fadeTo(v,ms,done){clearInterval(fadeT);var st=bgm.volume,t0=Date.now();fadeT=setInterval(function(){var k=Math.min(1,(Date.now()-t0)/ms);bgm.volume=st+(v-st)*k;if(k>=1){clearInterval(fadeT);done&&done();}},50);}
-  function startMusic(){try{bgm.volume=0;var pr=bgm.play();on=true;setBtn();fadeTo(.85,2000);if(pr&&pr.catch)pr.catch(function(){on=false;setBtn();});}catch(e){}}
+  
+function startMusic(){
+    try {
+        clearInterval(fadeT);
+        bgm.volume = 0.85;
+
+        var pr = bgm.play();
+
+        if (pr && pr.then) {
+            pr.then(function(){
+                on = true;
+                setBtn();
+            }).catch(function(e){
+                on = false;
+                setBtn();
+                console.log("Music playback error:", e);
+            });
+        } else {
+            on = true;
+            setBtn();
+        }
+    } catch(e) {
+        console.log("Music error:", e);
+    }
+}
+
   function stopMusic(){on=false;setBtn();fadeTo(0,600,function(){bgm.pause();});}
   function setBtn(){mb.classList.toggle('on',on);mb.setAttribute('aria-pressed',on);mb.setAttribute('aria-label',on?'Pause music':'Play music');}
   mb.addEventListener('click',function(){on?stopMusic():startMusic();});
